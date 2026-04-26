@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Mon Espace"/>
+<meta name="theme-color" content="#ffffff"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/icon-192.svg"/>
+<title>Mon Espace</title>
+<style>
+  :root {
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-mid: #AFA9EC;
+    --purple-dark: #3C3489;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --coral-light: #FAECE7;
+    --coral-dark: #712B13;
+    --text: #1a1a1a;
+    --text-sec: #6b6b6b;
+    --text-ter: #9b9b9b;
+    --bg: #ffffff;
+    --bg-sec: #f7f7f5;
+    --border: rgba(0,0,0,0.12);
+    --border-sec: rgba(0,0,0,0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --tab-h: 64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --purple: #9D96E8;
+      --purple-light: #1e1b3a;
+      --purple-mid: #534AB7;
+      --purple-dark: #CECBF6;
+      --teal-light: #0a2a20;
+      --teal-dark: #9FE1CB;
+      --coral-light: #2a1208;
+      --coral-dark: #F5C4B3;
+      --text: #f0f0f0;
+      --text-sec: #aaaaaa;
+      --text-ter: #666666;
+      --bg: #111111;
+      --bg-sec: #1c1c1e;
+      --border: rgba(255,255,255,0.1);
+      --border-sec: rgba(255,255,255,0.2);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; color: var(--text); }
+
+  .app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+
+  .header { padding: 16px 20px 12px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); border-bottom: 0.5px solid var(--border); background: var(--bg); flex-shrink: 0; }
+  .header h1 { font-size: 22px; font-weight: 600; color: var(--text); }
+  .header p { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+
+  .content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(var(--tab-h) + var(--safe-bottom) + 16px); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-ter); margin-bottom: 10px; margin-top: 20px; }
+  .section-label:first-child { margin-top: 0; }
+
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .card-body { font-size: 14px; color: var(--text-sec); line-height: 1.6; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-bottom: 8px; }
+  .badge-purple { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+  .badge-coral { background: var(--coral-light); color: var(--coral-dark); }
+
+  .quote-card { background: var(--purple-light); border: 0.5px solid var(--purple-mid); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+  .quote-text { font-size: 15px; color: var(--purple-dark); line-height: 1.6; font-weight: 500; }
+  .quote-author { font-size: 12px; color: var(--purple); margin-top: 8px; }
+
+  .step-box { background: var(--bg-sec); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 6px; display: flex; align-items: flex-start; gap: 10px; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--purple); color: white; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 14px; color: var(--text-sec); line-height: 1.5; }
+
+  .check-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--border); cursor: pointer; user-select: none; }
+  .check-row:last-child { border-bottom: none; }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border-sec); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all .15s; }
+  .check-box.checked { background: var(--purple); border-color: var(--purple); }
+  .check-label { font-size: 14px; color: var(--text-sec); line-height: 1.5; transition: all .15s; }
+  .check-label.done { color: var(--text-ter); text-decoration: line-through; }
+
+  .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+  .breath-ring { width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--purple); display: flex; align-items: center; justify-content: center; transition: transform 1s ease; cursor: pointer; }
+  .breath-inner { width: 88px; height: 88px; border-radius: 50%; background: var(--purple-light); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--purple-dark); text-align: center; line-height: 1.3; }
+  .breath-phase { font-size: 13px; color: var(--text-sec); margin-bottom: 12px; }
+  .breath-hint { font-size: 12px; color: var(--text-ter); margin-top: 10px; }
+
+  .accent-card { border-left: 3px solid var(--purple); border-radius: 0 var(--radius) var(--radius) 0; }
+
+  .btn { display: block; width: 100%; padding: 12px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; border: none; text-align: center; margin-top: 10px; transition: opacity .15s; }
+  .btn:active { opacity: .7; }
+  .btn-purple { background: var(--purple); color: white; }
+  .btn-outline { background: var(--purple-light); color: var(--purple-dark); }
+
+  textarea { width: 100%; padding: 12px 14px; border: 0.5px solid var(--border-sec); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; color: var(--text); background: var(--bg-sec); resize: none; outline: none; line-height: 1.6; }
+  textarea:focus { border-color: var(--purple); background: var(--bg); }
+
+  .note-card { background: var(--bg-sec); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px; }
+  .note-date { font-size: 11px; color: var(--text-ter); margin-bottom: 6px; }
+  .note-text { font-size: 14px; color: var(--text-sec); line-height: 1.5; }
+
+  .toast { position: fixed; bottom: calc(var(--tab-h) + var(--safe-bottom) + 12px); left: 50%; transform: translateX(-50%); background: #1D9E75; color: white; font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 20px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
+  .toast.show { opacity: 1; }
+
+  .divider { height: 0.5px; background: var(--border); margin: 16px 0; }
+
+  .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--tab-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--bg); border-top: 0.5px solid var(--border); display: flex; z-index: 10; }
+  .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding-top: 6px; }
+  .tab-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+  .tab-item svg { width: 22px; height: 22px; stroke: var(--text-ter); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s; }
+  .tab-item.active svg { stroke: var(--purple); }
+  .tab-label { font-size: 10px; color: var(--text-ter); transition: color .15s; }
+  .tab-item.active .tab-label { color: var(--purple); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Mon espace</h1>
+    <p>Pour les moments où ça pèse un peu trop</p>
+  </div>
+
+  <div class="content">
+
+    <!-- MAINTENANT -->
+    <div id="panel-now" class="panel active">
+      <div class="section-label">Quand c'est maintenant</div>
+      <div class="card accent-card">
+        <div class="card-title">Tu rumines en ce moment ?</div>
+        <div class="card-body">Ce n'est pas parce qu'une pensée tourne en boucle qu'elle est vraie ou urgente. Ton cerveau cherche à te protéger, pas à te nuire.</div>
+      </div>
+
+      <div class="section-label">Respiration 4-4-4</div>
+      <div class="card">
+        <div class="breath-wrap">
+          <div class="breath-phase" id="breath-phase">Appuie pour commencer</div>
+          <div class="breath-ring" id="breath-ring" onclick="toggleBreath()">
+            <div class="breath-inner" id="breath-inner">Respirer</div>
+          </div>
+          <div class="breath-hint">4 temps · 4 temps · 4 temps</div>
+        </div>
+      </div>
+
+      <div class="section-label">Mini-routine 5 min</div>
+      <div class="card" id="routine-card">
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">Je pose mon téléphone et bois un verre d'eau</div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">Je fais 3 respirations lentes</div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">Je note une seule pensée qui tourne en boucle</div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">Je me lève et marche 2 minutes</div>
+        </div>
+        <div class="check-row" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label">Mon copain est là. L'avenir n'est pas encore décidé.</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="resetChecks()">Réinitialiser la routine</button>
+    </div>
+
+    <!-- EXERCICES -->
+    <div id="panel-ex" class="panel">
+      <div class="section-label">Exercices pour toi</div>
+
+      <div class="card">
+        <div class="badge badge-purple">Rumination</div>
+        <div class="card-title">La pensée à la barre</div>
+        <div class="card-body" style="margin-bottom:10px">Quand une pensée tourne en boucle, pose-toi ces 3 questions :</div>
+        <div class="step-box"><div class="step-num">1</div><div class="step-text">Est-ce que j'ai une preuve concrète que c'est vrai ?</div></div>
+        <div class="step-box"><div class="step-num">2</div><div class="step-text">Est-ce que cette pensée me serait utile dans 6 mois ?</div></div>
+        <div class="step-box"><div class="step-num">3</div><div class="step-text">Qu'est-ce que je dirais à un ami dans la même situation ?</div></div>
+      </div>
+
+      <div class="card">
+        <div class="badge badge-teal">Comparaison sociale</div>
+        <div class="card-title">Le filtre de comparaison</div>
+        <div class="card-body" style="margin-bottom:10px">Quand tu te sens "en retard" :</div>
+        <div class="step-box"><div class="step-num">1</div><div class="step-text">Note ce que tu te dis (ex. "untel a déjà un stage")</div></div>
+        <div class="step-box"><div class="step-num">2</div><div class="step-text">Rappelle-toi : Dauphine, Saclay, IXAIR — tu as un parcours construit avec intention.</div></div>
+        <div class="step-box"><div class="step-num">3</div><div class="step-text">Remplace par : "Je suis sur mon chemin, pas en retard sur le leur."</div></div>
+      </div>
+
+      <div class="card">
+        <div class="badge badge-coral">Anxiété physique</div>
+        <div class="card-title">Ancrage 5-4-3-2-1</div>
+        <div class="card-body" style="margin-bottom:10px">Quand le cœur s'emballe :</div>
+        <div class="step-box"><div class="step-num">5</div><div class="step-text">5 choses que tu vois autour de toi</div></div>
+        <div class="step-box"><div class="step-num">4</div><div class="step-text">4 choses que tu peux toucher</div></div>
+        <div class="step-box"><div class="step-num">3</div><div class="step-text">3 sons que tu entends</div></div>
+        <div class="step-box"><div class="step-num">2</div><div class="step-text">2 odeurs ou saveurs</div></div>
+        <div class="step-box"><div class="step-num">1</div><div class="step-text">1 chose pour laquelle tu es reconnaissant aujourd'hui</div></div>
+      </div>
+
+      <div class="card">
+        <div class="badge badge-purple">Estime de soi</div>
+        <div class="card-title">Lettre depuis le futur</div>
+        <div class="card-body" style="margin-bottom:10px">Prends 5 minutes. Écris une lettre de toi dans 3 ans — tu as ton poste, ton master est derrière toi. Qu'est-ce que ce Pierre-là te dirait sur ce moment ?</div>
+        <button class="btn btn-outline" onclick="switchTab('journal')">Ouvrir le journal</button>
+      </div>
+
+      <div class="card">
+        <div class="badge badge-teal">Quand tu vas mieux</div>
+        <div class="card-title">Ancrer les bons moments</div>
+        <div class="card-body">Tu vas bien quand tu révises, avances sur tes candidatures, fais du sport et passes du temps avec ton copain. Planifie au moins une de ces 4 choses pour demain — maintenant.</div>
+      </div>
+    </div>
+
+    <!-- PHRASES -->
+    <div id="panel-phrases" class="panel">
+      <div class="section-label">Tes phrases à toi</div>
+
+      <div class="quote-card">
+        <div class="quote-text">"Tu es le meilleur, et je serai toujours là pour toi."</div>
+        <div class="quote-author">— Ton copain, qui le pense vraiment</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-text">"Je vais réussir dans la vie et faire de grandes choses."</div>
+        <div class="quote-author">— Ce que tu te dis, et qui est juste</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-text">"Mon parcours — Dauphine, Saclay, IXAIR, Londres — n'est pas le fruit du hasard. Il est le fruit de mes choix."</div>
+        <div class="quote-author">— Ce que ton CV dit de toi</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-text">"Un stage, ça se trouve. Ma valeur n'est pas suspendue à ce résultat."</div>
+        <div class="quote-author">— Le recul dont tu as besoin</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-text">"Mériter l'amour de quelqu'un n'est pas une question de performance. Je suis aimé pour ce que je suis."</div>
+        <div class="quote-author">— Sur ta relation</div>
+      </div>
+      <div class="quote-card">
+        <div class="quote-text">"La comparaison est la voleuse de joie. Ce que je vois des autres, c'est leur vitrine — pas leurs coulisses."</div>
+        <div class="quote-author">— Rappel</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Ajouter une phrase</div>
+      <textarea id="custom-phrase" rows="3" placeholder="Une phrase qui t'a aidé, qu'on t'a dite, ou que tu veux garder..."></textarea>
+      <button class="btn btn-purple" onclick="savePhrase()">Sauvegarder</button>
+      <div id="custom-list" style="margin-top:12px"></div>
+    </div>
+
+    <!-- RECUL -->
+    <div id="panel-recul" class="panel">
+      <div class="section-label">Prendre du recul</div>
+
+      <div class="card">
+        <div class="card-title">Sur le master et l'emploi</div>
+        <div class="card-body">Ta plus grande peur c'est de ne pas trouver de stage. C'est une peur légitime — et elle dit aussi que tu es sérieux. Mais voilà ce qui est vrai : tu arrives à EDHEC avec un parcours multi-établissements, une expérience réelle en aviation privée, une compétence data prouvée, et un master de Dauphine. Ce n'est pas le profil de quelqu'un qui ne trouve pas.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sur ta légitimité académique</div>
+        <div class="card-body">Le syndrome de l'imposteur touche les gens compétents — pas les incompétents. Si tu te demandes si tu es à ta place, c'est souvent la preuve que tu y es. Les vrais imposteurs ne se posent pas cette question.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Sur ta relation amoureuse</div>
+        <div class="card-body">Ton copain te répète que tu es le meilleur et qu'il sera là. Ce n'est pas une politesse — c'est une constance. Mériter l'amour ne se prouve pas avec un CV. Il t'aime, toi — pas ta prochaine ligne d'expérience.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">La question des 10 ans</div>
+        <div class="card-body">Dans 10 ans, est-ce que cette anxiété de reprise de master sera encore lourde ? Ou est-ce qu'elle aura été le début d'une période qui t'a construit ?<br><br>Les doutes que tu as maintenant sont le signe que tu prends ta vie au sérieux. C'est une force.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ce que tu sais de toi</div>
+        <div class="card-body">Quand tu vas bien, tu révises, tu avances, tu fais du sport, tu te projettes avec ton copain. Tu sais ce qui te nourrit. La question n'est pas "est-ce que j'y arriverai ?" — c'est "comment est-ce que je reviens à ce mode-là ?"</div>
+      </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div id="panel-journal" class="panel">
+      <div class="section-label">Lettre depuis le futur</div>
+      <div class="card">
+        <div class="card-body" style="margin-bottom:10px">Écris comme si tu avais 3 ans de plus. Tu travailles dans la finance, ton master est derrière toi. Qu'est-ce que tu te dirais ?</div>
+        <textarea id="future-letter" rows="6" placeholder="Cher moi de 2026, voilà ce que je voudrais que tu saches..."></textarea>
+        <button class="btn btn-purple" onclick="saveLetter()">Sauvegarder</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Note rapide</div>
+      <textarea id="quick-note" rows="4" placeholder="Ce qui tourne en boucle, ce que je veux poser quelque part..."></textarea>
+      <button class="btn btn-outline" onclick="saveNote()">Ajouter la note</button>
+
+      <div id="notes-list" style="margin-top:16px"></div>
+    </div>
+
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item active" onclick="switchTab('now')" id="tab-now">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+      </div>
+      <div class="tab-label">Maintenant</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('ex')" id="tab-ex">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="tab-label">Exercices</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('phrases')" id="tab-phrases">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="tab-label">Phrases</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('recul')" id="tab-recul">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div class="tab-label">Recul</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('journal')" id="tab-journal">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div class="tab-label">Journal</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PANELS = { now:'panel-now', ex:'panel-ex', phrases:'panel-phrases', recul:'panel-recul', journal:'panel-journal' };
+const TABS = { now:'tab-now', ex:'tab-ex', phrases:'tab-phrases', recul:'tab-recul', journal:'tab-journal' };
+
+function switchTab(id) {
+  Object.values(PANELS).forEach(p => document.getElementById(p).classList.remove('active'));
+  Object.values(TABS).forEach(t => document.getElementById(t).classList.remove('active'));
+  document.getElementById(PANELS[id]).classList.add('active');
+  document.getElementById(TABS[id]).classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+
+function toggleCheck(row) {
+  const box = row.querySelector('.check-box');
+  const label = row.querySelector('.check-label');
+  const checked = box.classList.toggle('checked');
+  label.classList.toggle('done', checked);
+  box.innerHTML = checked ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+}
+
+function resetChecks() {
+  document.querySelectorAll('#routine-card .check-row').forEach(row => {
+    row.querySelector('.check-box').classList.remove('checked');
+    row.querySelector('.check-box').innerHTML = '';
+    row.querySelector('.check-label').classList.remove('done');
+  });
+}
+
+let breathRunning = false, breathTimer = null;
+function toggleBreath() {
+  if (breathRunning) {
+    clearTimeout(breathTimer);
+    breathRunning = false;
+    document.getElementById('breath-inner').textContent = 'Respirer';
+    document.getElementById('breath-ring').style.transform = 'scale(1)';
+    document.getElementById('breath-phase').textContent = 'Appuie pour recommencer';
+    return;
+  }
+  breathRunning = true;
+  let cycle = 0;
+  const phases = [
+    { text: 'Inspire...', label: 'Inspire — 4 temps', scale: 'scale(1.25)', dur: 4000 },
+    { text: 'Retiens...', label: 'Retiens — 4 temps', scale: 'scale(1.25)', dur: 4000 },
+    { text: 'Expire...', label: 'Expire — 4 temps', scale: 'scale(1)', dur: 4000 },
+  ];
+  function next() {
+    if (!breathRunning) return;
+    const p = phases[cycle % 3];
+    document.getElementById('breath-inner').textContent = p.text;
+    document.getElementById('breath-ring').style.transform = p.scale;
+    document.getElementById('breath-phase').textContent = p.label;
+    cycle++;
+    breathTimer = setTimeout(next, p.dur);
+  }
+  next();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+const customPhrases = JSON.parse(localStorage.getItem('phrases') || '[]');
+function savePhrase() {
+  const val = document.getElementById('custom-phrase').value.trim();
+  if (!val) return;
+  customPhrases.unshift(val);
+  localStorage.setItem('phrases', JSON.stringify(customPhrases));
+  document.getElementById('custom-phrase').value = '';
+  renderPhrases();
+  showToast('Phrase sauvegardée');
+}
+function renderPhrases() {
+  const list = document.getElementById('custom-list');
+  list.innerHTML = customPhrases.map(p => `<div class="quote-card"><div class="quote-text">${p}</div><div class="quote-author">— Toi</div></div>`).join('');
+}
+renderPhrases();
+
+const letter = localStorage.getItem('future-letter') || '';
+if (letter) document.getElementById('future-letter').value = letter;
+function saveLetter() {
+  localStorage.setItem('future-letter', document.getElementById('future-letter').value);
+  showToast('Lettre sauvegardée');
+}
+
+const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+function saveNote() {
+  const val = document.getElementById('quick-note').value.trim();
+  if (!val) return;
+  const date = new Date().toLocaleDateString('fr-FR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  notes.unshift({ text: val, date });
+  localStorage.setItem('notes', JSON.stringify(notes));
+  document.getElementById('quick-note').value = '';
+  renderNotes();
+  showToast('Note ajoutée');
+}
+function renderNotes() {
+  const list = document.getElementById('notes-list');
+  if (!notes.length) { list.innerHTML = ''; return; }
+  list.innerHTML = '<div class="section-label">Notes sauvegardées</div>' + notes.map(n => `<div class="note-card"><div class="note-date">${n.date}</div><div class="note-text">${n.text}</div></div>`).join('');
+}
+renderNotes();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
